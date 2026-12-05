@@ -1,0 +1,40 @@
+# Keep the build context small and free of host-specific or secret files.
+
+# VCS
+.git/
+.gitignore
+
+# Host virtualenv: contains macOS binaries; the image builds its own from uv.lock
+.venv/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets: never bake them into the image; they come from the environment at runtime
+.env
+.env.*
+!.env.example
+
+# Local data
+db.sqlite3
+*.sqlite3
+/data/
+
+# Docs and tooling not needed at runtime
+docs/
+CLAUDE.md
+.claude/
+.idea/
+.vscode/
+.DS_Store
+
+# Docker files themselves
+Dockerfile
+.dockerignore
+compose*.yaml
