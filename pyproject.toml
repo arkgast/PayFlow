@@ -1,7 +1,7 @@
 [project]
 name = "payflow"
 version = "0.1.0"
-requires-python = ">=3.14.10"
+requires-python = "==3.14.*"
 dependencies = [
     "django==6.1.4",
     "djangorestframework==3.18.3",
@@ -10,10 +10,39 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "django-types>=0.24.0",
+    "django-types==0.24.0",
+    "pre-commit>=4.7.0",
     "pytest==9.2.0",
     "pytest-django==4.14.0",
 ]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
+
+[tool.black]
+line-length = 88
+target-version = ["py313"]   # match your Python version
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+extend-exclude = ["*/migrations/*"]   # generated code
+
+[tool.ruff.lint]
+select = [
+  "E", "W",  # pycodestyle (PEP 8)
+  "F",       # pyflakes: unused imports and variables, undefined names
+  "I",       # isort: import ordering (replaces a separate isort tool)
+  "B",       # bugbear: likely bugs
+  "UP",      # pyupgrade: modern syntax for your Python version
+  "DJ",      # flake8-django: e.g. null=True on CharField, missing __str__
+  "SIM",     # simplifications
+]
+ignore = ["E501"]   # line length is black's job
+
+[tool.ruff.lint.isort]
+known-first-party = ["myproject"]   # your Django project or app package names
+
+[tool.djlint]
+profile = "django"
+indent = 2
