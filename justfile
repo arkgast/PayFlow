@@ -1,4 +1,5 @@
 # PayFlow task runner. Run `just` to list recipes.
+set dotenv-load
 
 # List available recipes
 default:
