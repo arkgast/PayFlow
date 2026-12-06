@@ -49,3 +49,29 @@ run:
 # Django shell
 shell:
     uv run python manage.py shell
+
+# --- Docker Compose -------------------------------------------------------------------------
+
+# Dev: start infrastructure only (Postgres) and wait until healthy
+infra-up:
+    docker compose up -d --wait db
+
+# Stop all containers, keep data
+down:
+    docker compose --profile prod down
+
+# Destroy containers AND the database volume (re-runs init scripts on next start)
+infra-reset:
+    docker compose --profile prod down -v
+
+# Prod-sim: build the image and run everything in containers
+prod-up:
+    docker compose --profile prod up -d --build --wait
+
+# Follow logs (e.g. `just logs api`)
+logs *services:
+    docker compose --profile prod logs -f {{ services }}
+
+# psql into the app database as the app role
+psql:
+    docker compose exec db sh -c 'PGPASSWORD="$APP_DB_PASSWORD" psql -h 127.0.0.1 -U "$APP_DB_USER" -d "$APP_DB_NAME"'

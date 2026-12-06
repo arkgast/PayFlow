@@ -1,0 +1,52 @@
+# PayFlow local stack.
+#   dev:      just infra-up   -> only infrastructure; Django, tests and migrations run on the host
+#   prod-sim: just prod-up    -> everything in containers (profile "prod")
+# Values come from .env (Compose reads it for ${...} interpolation). ":?" fails fast if unset.
+
+name: payflow
+
+services:
+  db:
+    image: postgres:19.0-trixie
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${DB_NAME:?set DB_NAME in .env}
+      # Consumed only by docker/db/initdb/10-app-role.sh
+      APP_DB_USER: ${DB_USER:?set DB_USER in .env}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      APP_DB_NAME: ${DB_NAME:?set DB_NAME in .env}
+    volumes:
+      # PostgreSQL 18+ images: mount the parent dir; PGDATA is /var/lib/postgresql/19/docker
+      - pgdata:/var/lib/postgresql
+      - ./docker/db/initdb:/docker-entrypoint-initdb.d:ro
+    ports:
+      # Host access for dev (runserver, tests, psql). Loopback only.
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      # A real query as the app role, over TCP. pg_isready alone does not validate the user or
+      # database, and the init-time temporary server only listens on the Unix socket, so TCP
+      # also keeps the check red until initialisation has finished.
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$APP_DB_PASSWORD\" psql -h 127.0.0.1 -U \"$$APP_DB_USER\" -d \"$$APP_DB_NAME\" -tAqc 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  api:
+    profiles: ["prod"]
+    build: .
+    image: payflow-api:local
+    env_file: .env
+    environment:
+      # Overrides for prod-sim; the host .env stays set up for dev.
+      DB_HOST: db
+      DJANGO_DEBUG: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
