@@ -1,7 +1,7 @@
 # CLAUDE.md — PayFlow
 
 > Operating manual for Claude in this repository. Read fully before every session.
-> Last updated: 2026-12-04.
+> Last updated: 2026-12-06.
 
 ---
 
@@ -426,4 +426,5 @@ developer when a change makes a doc or ADR stale.
 | 2026-12-04 | Setup | Done | CLAUDE.md created. Versions verified. Setup approved. |
 | 2026-12-04 | 1.1 Money, accounts and ledger (design only) | In progress | Brief issued. Deliverables: docs/data-model.md, ADR-0001 (stack), ADR-0002 (ledger model). |
 | 2026-12-05 | 1.1 | Docs written (at developer's request) | `docs/data-model.md`, ADR-0001 (Proposed: Django/PG choices pending), ADR-0002 ledger (Accepted), ADR-0003 rounding (Accepted), ADR-0004 money representation (Accepted). `payment_status_history` kept by developer decision. Knowledge check for 1.1 deferred by developer to mid-Phase 1 implementation. |
-| 2026-12-05 | 1.2 Docker environment and Django skeleton | In progress | Brief issued. |
+| 2026-12-05 | 1.2 Docker environment and Django skeleton | In progress | Brief issued. Done: uv project (Python 3.14.10, exact pins), Django `config/` + `apps/{core,users,ledger,payments}`, pytest-django, black + ruff via pre-commit, dot files. |
+| 2026-12-06 | 1.2 custom user model | In progress (uncommitted) | Developer chose `AbstractBaseUser` with `email` as `USERNAME_FIELD`. Open review items: add `PermissionsMixin` + `is_staff`/`is_active`/`date_joined` fields (manager sets `is_staff`/`is_superuser`); make `clean()` call `UserManager.normalize_email` directly (pyright); type manager as `BaseUserManager["User"]`; regenerate `0001_initial.py`. Then: settings from env (`SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `DATABASES`), Dockerfile, compose.yaml, `/healthz`. Deferred knowledge checks: 1.1 (4 questions) and user-model questions. |
