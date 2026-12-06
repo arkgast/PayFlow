@@ -149,7 +149,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "django-types", specifier = "==0.24.0" },
-    { name = "pre-commit", specifier = ">=4.7.0" },
+    { name = "pre-commit", specifier = "==4.7.0" },
     { name = "pytest", specifier = "==9.2.0" },
     { name = "pytest-django", specifier = "==4.14.0" },
 ]
