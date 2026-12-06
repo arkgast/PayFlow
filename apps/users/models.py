@@ -1,4 +1,5 @@
 import uuid
+from typing import ClassVar
 
 from django.contrib.auth.models import (
     AbstractBaseUser,
@@ -8,19 +9,21 @@ from django.contrib.auth.models import (
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
+from django.utils import timezone
 
 
 class UserManager(BaseUserManager["User"]):
     use_in_migrations = True
 
     @classmethod
-    def normalize_email(cls, email):
+    def normalize_email(cls, email: str | None):
         return super().normalize_email(email or "").strip().lower()
 
     def _create_user(self, email, password, **extra_fields):
+        email = self.normalize_email(email)
         if not email:
             raise ValueError("Users must have an email address")
-        user = self.model(email=self.normalize_email(email), **extra_fields)
+        user = self.model(email=email, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
         return user
@@ -46,18 +49,29 @@ class UserManager(BaseUserManager["User"]):
 class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField("email address", unique=True)
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    is_staff = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    date_joined = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
 
     USERNAME_FIELD = "email"
+    EMAIL_FIELD = "email"
     REQUIRED_FIELDS = []  # prompted by createsuperuser
 
-    objects = UserManager()
+    objects: ClassVar[UserManager] = UserManager()  # pyright: ignore[reportIncompatibleVariableOverride]  # fmt: skip
 
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=Q(email=Lower("email")), name="users_user_email_lowercase"
-            )
+                condition=Q(email=Lower("email")),
+                name="users_user_email_lowercase",
+                violation_error_message="Email must be lowercase.",
+            ),
+            models.CheckConstraint(
+                condition=Q(email__regex=r"^[^@\s]+@[^@\s]+$"),
+                name="users_user_email_format",
+                violation_error_message="Enter a valid email address.",
+            ),
         ]
 
     def clean(self):
