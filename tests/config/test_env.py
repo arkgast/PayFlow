@@ -62,8 +62,7 @@ def test_env_bool_missing_or_unknown_raises(monkeypatch, value):
         ("a,b", ["a", "b"]),
         ("a, b,,", ["a", "b"]),
         (" localhost , 127.0.0.1 ", ["localhost", "127.0.0.1"]),
-        ("", []),
-        (" , ", []),
+        ("single", ["single"]),
     ],
 )
 def test_env_list_splits_strips_and_drops_empty(monkeypatch, value, expected):
@@ -72,5 +71,13 @@ def test_env_list_splits_strips_and_drops_empty(monkeypatch, value, expected):
 
 
 def test_env_list_missing_raises(monkeypatch):
-    with pytest.raises(ImproperlyConfigured, match=VAR):
+    with pytest.raises(ImproperlyConfigured, match=f"{VAR} is required"):
+        env_list(VAR)
+
+
+@pytest.mark.parametrize("value", ["", "   ", ",", " , ,, "])
+def test_env_list_with_no_items_raises(monkeypatch, value):
+    # an empty ALLOWED_HOSTS with DEBUG off would reject every request with 400
+    monkeypatch.setenv(VAR, value)
+    with pytest.raises(ImproperlyConfigured, match=f"{VAR} cannot be empty"):
         env_list(VAR)
