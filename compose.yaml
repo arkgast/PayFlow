@@ -1,6 +1,7 @@
 # PayFlow local stack.
 #   dev:      just infra-up   -> only infrastructure; Django, tests and migrations run on the host
 #   prod-sim: just prod-up    -> everything in containers (profile "prod")
+#   db viewer: just pgadmin   -> pgAdmin on http://127.0.0.1:5050 (profile "tools"), works with either
 # Values come from .env (Compose reads it for ${...} interpolation). ":?" fails fast if unset.
 
 name: payflow
@@ -48,5 +49,25 @@ services:
       db:
         condition: service_healthy
 
+  pgadmin:
+    # Dev-only DB viewer: browse data, run queries, EXPLAIN ANALYZE, sessions and locks.
+    profiles: ["tools"]
+    image: dpage/pgadmin4:9.19.0
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:?set PGADMIN_EMAIL in .env}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?set PGADMIN_PASSWORD in .env}
+      # Pre-registers the db server; read only on first launch (empty pgadmin volume).
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
+      PGADMIN_DISABLE_POSTFIX: "true"
+    volumes:
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - pgadmin:/var/lib/pgadmin
+    ports:
+      - "127.0.0.1:5050:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
+  pgadmin:

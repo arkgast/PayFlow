@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "payflow (local)",
+      "Group": "Servers",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "payflow",
+      "Username": "payflow_app",
+      "SSLMode": "prefer"
+    }
+  }
+}

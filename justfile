@@ -58,11 +58,11 @@ infra-up:
 
 # Stop all containers, keep data
 down:
-    docker compose --profile prod down
+    docker compose --profile "*" down
 
-# Destroy containers AND the database volume (re-runs init scripts on next start)
+# Destroy containers AND the database and pgAdmin volumes (re-runs init scripts on next start)
 infra-reset:
-    docker compose --profile prod down -v
+    docker compose --profile "*" down -v
 
 # Prod-sim: build the image and run everything in containers
 prod-up:
@@ -70,8 +70,12 @@ prod-up:
 
 # Follow logs (e.g. `just logs api`)
 logs *services:
-    docker compose --profile prod logs -f {{ services }}
+    docker compose --profile "*" logs -f {{ services }}
 
 # psql into the app database as the app role
 psql:
     docker compose exec db sh -c 'PGPASSWORD="$APP_DB_PASSWORD" psql -h 127.0.0.1 -U "$APP_DB_USER" -d "$APP_DB_NAME"'
+
+# DB viewer: pgAdmin on http://127.0.0.1:5050 (login: PGADMIN_EMAIL / PGADMIN_PASSWORD from .env)
+pgadmin:
+    docker compose --profile tools up -d --wait pgadmin
