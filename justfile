@@ -52,9 +52,9 @@ shell:
 
 # --- Docker Compose -------------------------------------------------------------------------
 
-# Dev: start infrastructure only (Postgres) and wait until healthy
+# Dev: start infrastructure (Postgres) and pgAdmin, wait until healthy
 infra-up:
-    docker compose up -d --wait db
+    docker compose --profile tools up -d --wait db pgadmin
 
 # Stop all containers, keep data
 down:

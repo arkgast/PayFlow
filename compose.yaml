@@ -1,5 +1,5 @@
 # PayFlow local stack.
-#   dev:      just infra-up   -> only infrastructure; Django, tests and migrations run on the host
+#   dev:      just infra-up   -> infrastructure + pgAdmin; Django, tests and migrations run on the host
 #   prod-sim: just prod-up    -> everything in containers (profile "prod")
 #   db viewer: just pgadmin   -> pgAdmin on http://127.0.0.1:5050 (profile "tools"), works with either
 # Values come from .env (Compose reads it for ${...} interpolation). ":?" fails fast if unset.
@@ -8,6 +8,7 @@ name: payflow
 
 services:
   db:
+    container_name: payflow-db
     image: postgres:19.0-trixie
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
@@ -35,6 +36,8 @@ services:
       start_period: 10s
 
   api:
+    # A fixed name means api cannot be scaled with --scale; drop it when Phase 4 needs replicas.
+    container_name: payflow-api
     profiles: ["prod"]
     build: .
     image: payflow-api:local
@@ -50,6 +53,7 @@ services:
         condition: service_healthy
 
   pgadmin:
+    container_name: payflow-pgadmin
     # Dev-only DB viewer: browse data, run queries, EXPLAIN ANALYZE, sessions and locks.
     profiles: ["tools"]
     image: dpage/pgadmin4:9.19.0
