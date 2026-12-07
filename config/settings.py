@@ -87,6 +87,10 @@ DATABASES = {
         "PASSWORD": env_str("DB_PASSWORD"),
         "HOST": env_str("DB_HOST"),
         "PORT": env_str("DB_PORT"),
+        "OPTIONS": {
+            # libpq: max seconds to establish a connection (0 = wait forever).
+            "connect_timeout": 3
+        },
     }
 }
 
