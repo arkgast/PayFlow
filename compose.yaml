@@ -51,6 +51,21 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      # Readiness (/readyz), not liveness: Docker never restarts an unhealthy container, so the
+      # status only gates `--wait` and dependents' `service_healthy`. If an orchestrator that
+      # restarts on failure is ever adopted, its liveness probe must use /livez instead.
+      # The slim image has no curl, so probe with the stdlib. -I: ignore cwd and PYTHON* vars.
+      # urlopen raises on 503 or a timeout, so Python exits 1 = unhealthy. The Host header is
+      # 127.0.0.1, which must stay in DJANGO_ALLOWED_HOSTS or the probe gets a 400.
+      # Timeouts nest: connect_timeout 3s (settings) < urlopen 4s < Docker's timeout 5s.
+      test: ["CMD", "python", "-I", "-c", "import sys, urllib.request as r; sys.exit(r.urlopen('http://127.0.0.1:8000/readyz', timeout=4).status != 200)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      # Covers the migrate in the entrypoint plus gunicorn boot; failures here do not count.
+      start_period: 60s
+      start_interval: 2s
 
   pgadmin:
     container_name: payflow-pgadmin
